@@ -98,27 +98,6 @@ La simulation s'arrête lorsque :
 
 ---
 
-## Prérequis & Prise en main
-
-### Prérequis
-
-- Un compilateur C++ moderne (`g++` ou `clang++`, C++17 ou supérieur)
-- La bibliothèque graphique **SFML**
-
-Sur Ubuntu / Debian (ou WSL) :
-
-```bash
-sudo apt update
-sudo apt install build-essential libsfml-dev
-```
-
-### Cloner le dépôt
-
-```bash
-git clone https://github.com/Paquit0s/Projet_JDLV.git
-cd Projet_JDLV
-```
-
 > **Note** : Le projet est en cours de développement. Les instructions de compilation, d'exécution (mode console / mode graphique) et de lancement des tests unitaires seront ajoutées ici dès la mise en place du code source.
 
 ---
