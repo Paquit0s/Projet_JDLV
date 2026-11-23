@@ -1,0 +1,81 @@
+classDiagram
+    class AffichageConsole {
+        +void afficher(Grille grille)
+        +void lancer(Jeu jeu, string dossierSortie)
+    }
+
+    class Jeu {
+        -Grille grille
+        -Regle* regle
+        -int maxIterations
+        -int iteration
+        -bool estFige
+        +Jeu(Grille grille, Regle* regle, int maxIterations)
+        +bool executerIteration()
+        +bool estTermine()
+        +Grille getGrille()
+        +int getIteration()
+    }
+
+    class GestionFichier {
+        +Grille lire(string chemin)
+        +void ecrire(string chemin, Grille grille)
+        +void creerDossier(string chemin)
+    }
+
+    class Grille {
+        -int lignes
+        -int colonnes
+        -Cellule[][] cellules
+        +Grille(int lignes, int colonnes)
+        +int compterVoisinsVivants(int x, int y)
+        +bool mettreAJour(Regle* regle)
+        +bool estEgale(Grille autre)
+        +int getLignes()
+        +int getColonnes()
+        +Cellule getCellule(int x, int y)
+        +void setCellule(int x, int y, Cellule cellule)
+    }
+
+    class Cellule {
+        -EtatCellule* etat
+        +Cellule(EtatCellule* etat)
+        +bool estVivante()
+        +EtatCellule* getEtat()
+        +void setEtat(EtatCellule* etat)
+    }
+
+    class EtatCellule {
+        <<abstract>>
+        +bool estVivante()
+    }
+
+    class EtatVivant {
+        +bool estVivante()
+    }
+
+    class EtatMort {
+        +bool estVivante()
+    }
+
+    class Regle {
+        <<abstract>>
+        +EtatCellule* prochainEtat(EtatCellule* etat, int nbVoisins)
+    }
+
+    class RegleConway {
+        +EtatCellule* prochainEtat(EtatCellule* etat, int nbVoisins)
+    }
+
+    AffichageConsole --> Jeu
+    AffichageConsole ..> GestionFichier
+    AffichageConsole ..> Grille
+    GestionFichier ..> Grille
+    Jeu *-- Grille
+    Jeu --> Regle
+    Grille *-- Cellule
+    Grille ..> Regle
+    Cellule --> EtatCellule
+    EtatCellule <|-- EtatVivant
+    EtatCellule <|-- EtatMort
+    Regle <|-- RegleConway
