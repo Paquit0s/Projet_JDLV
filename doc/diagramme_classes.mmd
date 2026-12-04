@@ -1,81 +1,87 @@
 classDiagram
-    class AffichageConsole {
-        +void afficher(Grille grille)
-        +void lancer(Jeu jeu, string dossierSortie)
-    }
+    direction TB
 
     class Jeu {
-        -Grille grille
-        -Regle* regle
+        -Grille* grille
+        -ModeSimulation mode
+        -Fichier* fichier
+        -GraphiqueSFML* graphique
         -int maxIterations
-        -int iteration
-        -bool estFige
-        +Jeu(Grille grille, Regle* regle, int maxIterations)
-        +bool executerIteration()
-        +bool estTermine()
-        +Grille getGrille()
-        +int getIteration()
+        -float vitesseSimulation
+        +Jeu(string cheminFichier, ModeSimulation mode, int maxIterations)
+        +~Jeu()
+        +lancer() void
     }
 
-    class GestionFichier {
-        +Grille lire(string chemin)
-        +void ecrire(string chemin, Grille grille)
-        +void creerDossier(string chemin)
+    class ModeSimulation {
+        <<enumeration>>
+        CONSOLE
+        GRAPHIQUE
+    }
+
+    class Fichier {
+        -string nomFichier
+        +Fichier(string nomFichier)
+        +chargerGrille() Grille*
+        +sauvegarderGrille(Grille& grille, int iteration) void
     }
 
     class Grille {
-        -int lignes
-        -int colonnes
-        -Cellule[][] cellules
-        +Grille(int lignes, int colonnes)
-        +int compterVoisinsVivants(int x, int y)
-        +bool mettreAJour(Regle* regle)
-        +bool estEgale(Grille autre)
-        +int getLignes()
-        +int getColonnes()
-        +Cellule getCellule(int x, int y)
-        +void setCellule(int x, int y, Cellule cellule)
+        -vector~vector~Cellule*~~ cellules
+        -int largeur
+        -int hauteur
+        +Grille(int largeur, int hauteur, vector~vector~Cellule*~~ cellules)
+        +~Grille()
+        +getCellules() vector~vector~Cellule*~~
+        +getLargeur() int
+        +getHauteur() int
+        +compterVoisinsVivants(int x, int y) int
+        +mettreAJour() bool
+        +sontEgales(Grille& autre) bool
+    }
+
+    class GraphiqueSFML {
+        -RenderWindow fenetre
+        -float tailleCellule
+        -RectangleShape ligneGrille
+        -RectangleShape celluleVivante
+        -dessinerGrille(Grille& grille) void
+        -dessinerCellules(Grille& grille) void
+        +GraphiqueSFML(Grille& grille, unsigned int largeur, unsigned int hauteur)
+        +afficher(Grille& grille) void
+        +gererEvenements(float vitesse) float
+        +estOuverte() bool
     }
 
     class Cellule {
-        -EtatCellule* etat
-        +Cellule(EtatCellule* etat)
-        +bool estVivante()
-        +EtatCellule* getEtat()
-        +void setEtat(EtatCellule* etat)
-    }
-
-    class EtatCellule {
         <<abstract>>
-        +bool estVivante()
+        #bool vivante
+        +Cellule(bool vivante)
+        +~Cellule()*
+        +mettreAJourEtat(bool vivante)* void
+        +getProchainEtat(int nbVoisinsVivants)* bool
+        +estVivante() bool
     }
 
-    class EtatVivant {
-        +bool estVivante()
+    class CelluleClassique {
+        +CelluleClassique(bool vivante)
+        +~CelluleClassique()
+        +mettreAJourEtat(bool vivante) void
+        +getProchainEtat(int nbVoisinsVivants) bool
     }
 
-    class EtatMort {
-        +bool estVivante()
+    class CelluleObstacle {
+        +CelluleObstacle(bool vivante)
+        +~CelluleObstacle()
+        +mettreAJourEtat(bool vivante) void
+        +getProchainEtat(int nbVoisinsVivants) bool
     }
 
-    class Regle {
-        <<abstract>>
-        +EtatCellule* prochainEtat(EtatCellule* etat, int nbVoisins)
-    }
+    Jeu --> Grille
+    Jeu --> GraphiqueSFML
+    Jeu --> Fichier
+    Jeu --> ModeSimulation
 
-    class RegleConway {
-        +EtatCellule* prochainEtat(EtatCellule* etat, int nbVoisins)
-    }
-
-    AffichageConsole --> Jeu
-    AffichageConsole ..> GestionFichier
-    AffichageConsole ..> Grille
-    GestionFichier ..> Grille
-    Jeu *-- Grille
-    Jeu --> Regle
     Grille *-- Cellule
-    Grille ..> Regle
-    Cellule --> EtatCellule
-    EtatCellule <|-- EtatVivant
-    EtatCellule <|-- EtatMort
-    Regle <|-- RegleConway
+    Cellule <|-- CelluleClassique
+    Cellule <|-- CelluleObstacle
