@@ -40,9 +40,9 @@ Le programme est conçu en **C++ standard** en appliquant les principes de la pr
 
 La phase de conception comprend les diagrammes suivants :
 
-- [ ] Diagramme de classes
+- [x] [Diagramme de classes](./doc/diagramme_classes.mmd)
 - [ ] Diagramme d'activité
-- [ ] Diagramme de séquence
+- [x] [Diagramme de séquence](./doc/diagramme_sequence.mmd)
 
 ### Technologies utilisées
 
@@ -106,3 +106,7 @@ La simulation s'arrête lorsque :
 
 - `Projet.html` : énoncé complet du projet.
 - `README.md` : présentation et documentation du projet.
+- `ROADMAP.md` : plan de travail et répartition des tâches.
+- `doc/diagramme_classes.mmd` : diagramme de classes UML.
+- `doc/diagramme_sequence.mmd` : diagramme de séquence UML.
+- `data/grille_initiale.txt` : exemple de grille initiale.

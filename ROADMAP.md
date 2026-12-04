@@ -1,133 +1,126 @@
 # ROADMAP — Le Jeu de la Vie
 
-Plan de travail rééquilibré pour l'équipe (**Paco Simoes**, **Noan Lavice**, **Yahia Taouil**), basé sur le diagramme de classes déjà prêt ([diagramme_classes.mmd](./doc/diagramme_classes.mmd)) et le sujet ([Projet.html](./Projet.html)).
+Plan de travail pour l'équipe (**Paco Simoes**, **Noan Lavice**, **Yahia Taouil**), aligné sur le diagramme de classes simplifié ([diagramme\_classes.mmd](./doc/diagramme_classes.mmd)), le diagramme de séquence ([diagramme\_sequence.mmd](./doc/diagramme_sequence.mmd)) et le sujet ([Projet.html](./Projet.html)).
 
-**Règles simples pour tout le monde :**
-- Mettre `#pragma once` en haut de chaque fichier `.hpp` dans `include/`.
-- **Ne jamais coder directement sur `main`** : créer la branche indiquée pour chaque tâche, faire **1 à 2 commits propres par branche** (ex. un commit pour le `.hpp` et un pour le `.cpp`), puis ouvrir une Pull Request vers `main`.
+## Contraintes techniques du projet
 
----
+1. **Langage & Compilation** : C++17 (compilé avec `g++` sous Linux/WSL Ubuntu), découpage strict en fichiers d'en-tête (`.hpp` dans `include/`) et sources (`.cpp` dans `src/`), avec les tests dans `tests/`.
+2. **Programmation Orientée Objet (POO)** : Architecture basée sur l'héritage et le polymorphisme (`Cellule` → `CelluleClassique` / `CelluleObstacle`, plus `Grille`, `Fichier`, `GraphiqueSFML`, `ModeSimulation`, `Jeu`), encapsulation, constructeurs et destructeurs virtuels.
+3. **Gestion de la mémoire** : Pointeurs bruts (`*`) et gestion manuelle de la mémoire (`new` / `delete`) — **aucun pointeur intelligent** (`unique_ptr` / `shared_ptr`).
+4. **Conteneurs & STL** : `std::vector` (notamment `std::vector<std::vector<Cellule*>>` pour la grille 2D), `fstream` (`std::ifstream` / `std::ofstream`) pour charger et sauvegarder les grilles.
+5. **Interface graphique** : Bibliothèque **SFML** pour l'affichage de la grille et la boucle d'événements (en complément du mode console).
 
-## Tâches de Paco Simoes *(4 branches — socle POO + fichiers + `main`)*
+**Règles Git pour toute l'équipe :**
 
-### Tâche 1 — États d'une cellule (`EtatCellule`, `EtatVivant`, `EtatMort`)
-- **Branche à créer :** `git checkout -b feature/etats-cellule`
-- **Fichier :** `include/EtatCellule.hpp`
-  - [ ] Créer la classe abstraite `EtatCellule` avec un destructeur virtuel (`virtual ~EtatCellule() = default;`) et `virtual bool estVivante() const = 0;`
-  - [ ] Créer `EtatVivant` (retourne `true`) et `EtatMort` (retourne `false`) qui héritent de `EtatCellule`
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+* Mettre `#pragma once` en haut de chaque fichier `.hpp` dans `include/`.
+* **Ne jamais coder directement sur** **`main`** : créer la branche dédiée pour chaque tâche, faire des commits propres, puis ouvrir une Pull Request vers `main`.
 
-### Tâche 2 — Règles du jeu (`Regle`, `RegleConway`)
-- **Branche à créer :** `git checkout -b feature/regles`
-- **Fichier :** `include/Regle.hpp` *(+ `src/RegleConway.cpp` si tu préfères séparer)*
-  - [ ] Créer la classe abstraite `Regle` avec un destructeur virtuel et `virtual EtatCellule* prochainEtat(EtatCellule* etat, int nbVoisins) const = 0;`
-  - [ ] Créer `RegleConway` qui retourne `new EtatVivant()` si la cellule est morte avec `3` voisins ou vivante avec `2` ou `3` voisins, et `new EtatMort()` sinon
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+***
 
-### Tâche 3 — Classe `Cellule`
-- **Branche à créer :** `git checkout -b feature/cellule`
-- **Fichiers :** `include/Cellule.hpp` et `src/Cellule.cpp`
-  - [ ] Ajouter l'attribut `EtatCellule* etat;` (initialisé à `new EtatMort()` par défaut)
-  - [ ] Écrire `Cellule(EtatCellule* etat)`, le destructeur `~Cellule()` (`delete etat;`) et la gestion de la copie (pour éviter qu'une copie ne supprime deux fois le même pointeur)
-  - [ ] Implémenter `estVivante()`, `getEtat()` et `setEtat(EtatCellule* nouvelEtat)` (qui `delete` l'ancien état avant d'assigner le nouveau)
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+## Tâches de Paco Simoes *(2 branches — Cellules & Fichier)*
 
-### Tâche 4 — Classe `GestionFichier` et `src/main.cpp`
-- **Branche à créer :** `git checkout -b feature/gestion-fichier`
-- **Fichiers :** `include/GestionFichier.hpp`, `src/GestionFichier.cpp` et `src/main.cpp`
-  - [ ] Implémenter `lire(string chemin)` : ouvrir avec `std::ifstream` (vérifier l'ouverture), lire `lignes` et `colonnes`, puis lire les `0`/`1` (format [data/glider.txt](./data/glider.txt)) pour retourner une `Grille`
-  - [ ] Implémenter `ecrire(string chemin, Grille grille)` (`std::ofstream` au même format) et `creerDossier(string chemin)` (`std::filesystem::create_directories`)
-  - [ ] Écrire `src/main.cpp` : récupérer le fichier d'entrée dans `argv[1]`, charger la grille avec `GestionFichier`, créer `RegleConway` et `Jeu`, puis lancer `AffichageConsole` *(à finaliser dès que `Grille` et `Jeu` sont sur `main`)*
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+### Tâche 1 — Hiérarchie `Cellule` (`Cellule`, `CelluleClassique`, `CelluleObstacle`)
 
----
+* **Branche à créer :** `git checkout -b feature/cellules`
+* **Fichiers :** `include/Cellule.hpp`, `src/Cellule.cpp`, `include/CelluleClassique.hpp`, `src/CelluleClassique.cpp`, `include/CelluleObstacle.hpp`, `src/CelluleObstacle.cpp`
+  * [ ] Créer la classe abstraite `Cellule` avec `#bool vivante`, constructeur `Cellule(bool vivante)`, destructeur virtuel `virtual ~Cellule() = default;`, `estVivante() const` et les méthodes virtuelles pures `mettreAJourEtat(bool vivante)` et `getProchainEtat(int nbVoisinsVivants) const`.
+  * [ ] Implémenter `CelluleClassique` (hérite de `Cellule`) : appliquer les règles de Conway dans `getProchainEtat(int nbVoisinsVivants)` (naissance si morte avec 3 voisines vivantes, survie si vivante avec 2 ou 3 voisines, mort sinon) et mettre à jour `vivante` dans `mettreAJourEtat(bool)`.
+  * [ ] Implémenter `CelluleObstacle` (hérite de `Cellule`) : `getProchainEtat(...)` retourne toujours `vivante` (état figé) et `mettreAJourEtat(bool)` ne modifie pas l'état.
+  * [ ] Commiter, pousser et ouvrir une Pull Request vers `main`.
 
-## Tâches de Noan Lavice *(3 branches — UML activité + `Grille` + tests)*
+### Tâche 2 — Classe `Fichier`
 
-### Tâche 1 — Diagramme d'activité UML *(pendant que Paco code le socle)*
-- **Branche à créer :** `git checkout -b feature/diagramme-activite`
-- **Fichier :** `doc/diagramme_activite.mmd`
-  - [ ] Rédiger le diagramme d'activité en Mermaid montrant le déroulement complet du programme (lecture du fichier → boucle d'itérations → calcul des voisins et mise à jour → export/affichage → arrêt si grille figée ou N itérations atteintes)
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+* **Branche à créer :** `git checkout -b feature/fichier`
+* **Fichiers :** `include/Fichier.hpp`, `src/Fichier.cpp`
+  * [ ] Créer `Fichier` avec `-std::string nomFichier` et le constructeur `Fichier(std::string nomFichier)`.
+  * [ ] Implémenter `chargerGrille()` avec `std::ifstream` : lire `hauteur` et `largeur`, allouer les cellules (`new CelluleClassique(...)` / `new CelluleObstacle(...)`) dans `std::vector<std::vector<Cellule*>>` et retourner `new Grille(largeur, hauteur, cellules)`.
+  * [ ] Implémenter `sauvegarderGrille(Grille& grille, int iteration)` avec `std::ofstream` et `std::filesystem::create_directories` dans le dossier `<nom_fichier>_out` (format compatible avec [data/grille\_initiale.txt](./data/grille_initiale.txt)).
+  * [ ] Commiter, pousser et ouvrir une Pull Request vers `main`.
 
-### Tâche 2 — Classe `Grille` *(dès que les `.hpp` de Paco sont sur `main`)*
-- **Branche à créer :** `git checkout -b feature/grille`
-- **Fichiers :** `include/Grille.hpp` et `src/Grille.cpp`
-  - [ ] Ajouter les attributs `int lignes`, `int colonnes` et `std::vector<std::vector<Cellule>> cellules`
-  - [ ] Écrire `Grille(int lignes, int colonnes)` (remplit la matrice de cellules mortes) et `getLignes()`, `getColonnes()`, `getCellule(int x, int y)`, `setCellule(int x, int y, Cellule cellule)`
-  - [ ] Implémenter `compterVoisinsVivants(int x, int y)` : vérifier les 8 cases voisines sans sortir des bords de la grille
-  - [ ] Implémenter `mettreAJour(Regle* regle)` : calculer tous les nouveaux états dans une matrice temporaire avant de les appliquer, retourner `true` si au moins une cellule a changé ou `false` si la grille est figée
-  - [ ] Implémenter `estEgale(Grille autre)` : comparer dimensions et états de toutes les cellules
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+***
 
-### Tâche 3 — Tests unitaires
-- **Branche à créer :** `git checkout -b feature/tests`
-- **Fichier :** `tests/test_grille.cpp`
-  - [ ] Écrire la fonction de test exigée par le sujet : elle prend une `Grille` de départ, une `Grille` attendue et un nombre d'itérations `N`, fait évoluer la grille `N` fois et compare avec `estEgale(...)`
-  - [ ] Ajouter au moins 3 tests concrets : planeur ([data/glider.txt](./data/glider.txt)) après 1 et 4 itérations, bloc 2×2 figé, et *blinker* (période 2)
-  - [ ] Compiler, lancer `./run_tests` pour vérifier que tout passe, commiter, pousser et ouvrir une Pull Request vers `main`
+## Tâches de Noan Lavice *(2 branches —* *`Grille`* *& Tests unitaires)*
 
----
+### Tâche 1 — Classe `Grille`
 
-## Tâches de Yahia Taouil *(4 branches — UML séquence + `Jeu` + affichages)*
+* **Branche à créer :** `git checkout -b feature/grille`
+* **Fichiers :** `include/Grille.hpp`, `src/Grille.cpp`
+  * [ ] Implémenter `Grille` avec `-std::vector<std::vector<Cellule*>> cellules`, `-int largeur`, `-int hauteur`, le constructeur `Grille(int largeur, int hauteur, std::vector<std::vector<Cellule*>> cellules)` et le destructeur `~Grille()` qui `delete` chaque `Cellule*` de `cellules`.
+  * [ ] Ajouter les getters `getCellules()`, `getLargeur()`, `getHauteur()`.
+  * [ ] Implémenter `compterVoisinsVivants(int x, int y)` : compter les voisines vivantes parmi les 8 cases adjacentes dans les bornes de la grille.
+  * [ ] Implémenter `mettreAJour()` : calculer les prochains états dans un `std::vector<std::vector<bool>>` temporaire via `cellule->getProchainEtat(compterVoisinsVivants(x, y))`, puis appliquer `cellule->mettreAJourEtat(...)` ; retourner `true` si au moins une cellule a changé, `false` si la grille est figée.
+  * [ ] Implémenter `sontEgales(Grille& autre)` : comparer dimensions et états (`estVivante()`) de toutes les cellules.
+  * [ ] Commiter, pousser et ouvrir une Pull Request vers `main`.
 
-### Tâche 1 — Diagramme de séquence UML *(pendant que Paco code le socle)*
-- **Branche à créer :** `git checkout -b feature/diagramme-sequence`
-- **Fichier :** `doc/diagramme_sequence.mmd`
-  - [ ] Rédiger le diagramme de séquence en Mermaid montrant les appels entre `AffichageConsole`, `Jeu`, `Grille`, `RegleConway`, `Cellule` et `GestionFichier` lors d'une itération
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+### Tâche 2 — Tests unitaires
 
-### Tâche 2 — Classe `Jeu`
-- **Branche à créer :** `git checkout -b feature/jeu`
-- **Fichiers :** `include/Jeu.hpp` et `src/Jeu.cpp`
-  - [ ] Ajouter les attributs `Grille grille`, `Regle* regle`, `int maxIterations`, `int iteration` (`0`) et `bool estFige` (`false`)
-  - [ ] Écrire le constructeur `Jeu(Grille grille, Regle* regle, int maxIterations)`
-  - [ ] Implémenter `executerIteration()` (appelle `grille.mettreAJour(regle)` ; passe `estFige = true` si aucun changement, sinon fait `iteration++`), `estTermine()` (`estFige || iteration >= maxIterations`), `getGrille()` et `getIteration()`
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+* **Branche à créer :** `git checkout -b feature/tests`
+* **Fichier :** `tests/test_grille.cpp`
+  * [ ] Écrire la fonction de test exigée par le sujet : elle prend une `Grille*` de départ, une `Grille*` attendue et un nombre d'itérations `N`, exécute `N` fois `mettreAJour()`, vérifie l'égalité avec `sontEgales(...)`, et libère proprement la mémoire (`delete`).
+  * [ ] Ajouter au moins 3 tests concrets : planeur ([data/grille\_initiale.txt](./data/grille_initiale.txt)) après 1 et 4 itérations, bloc 2×2 figé, oscillateur *blinker* (période 2), et test de `CelluleObstacle`.
+  * [ ] Compiler et lancer `./run_tests`, commiter, pousser et ouvrir une Pull Request vers `main`.
 
-### Tâche 3 — Classe `AffichageConsole`
-- **Branche à créer :** `git checkout -b feature/affichage-console`
-- **Fichiers :** `include/AffichageConsole.hpp` et `src/AffichageConsole.cpp`
-  - [ ] Implémenter `afficher(Grille grille)` : afficher la grille dans le terminal avec `std::cout`
-  - [ ] Implémenter `lancer(Jeu jeu, string dossierSortie)` : créer `<nom_fichier>_out` via `GestionFichier::creerDossier`, afficher et sauvegarder `iteration_0.txt`, puis boucler tant que `!jeu.estTermine()` pour exécuter une itération, afficher la grille et sauvegarder `iteration_X.txt`
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+***
 
-### Tâche 4 — Interface graphique SFML *(à faire une fois que le mode console marche)*
-- **Branche à créer :** `git checkout -b feature/affichage-graphique`
-- **Fichiers :** `include/AffichageGraphique.hpp` et `src/AffichageGraphique.cpp`
-  - [ ] Créer une fenêtre SFML (`sf::RenderWindow`) qui affiche `jeu.getGrille()` sans mettre aucune logique de jeu dedans
-  - [ ] Démarrer la simulation automatiquement au lancement et contrôler la vitesse entre deux itérations au clavier (ex. flèches haut/bas pour accélérer/ralentir, `Espace` pour pause)
-  - [ ] Commiter, pousser la branche et ouvrir une Pull Request vers `main`
+## Tâches de Yahia Taouil *(3 branches —* *`GraphiqueSFML`,* *`Jeu`* *&* *`main`)*
 
----
+### Tâche 1 — Classe `GraphiqueSFML`
+
+* **Branche à créer :** `git checkout -b feature/graphique-sfml`
+* **Fichiers :** `include/GraphiqueSFML.hpp`, `src/GraphiqueSFML.cpp`
+  * [ ] Implémenter `GraphiqueSFML` avec `-sf::RenderWindow fenetre`, `-float tailleCellule`, `-sf::RectangleShape ligneGrille`, `-sf::RectangleShape celluleVivante`.
+  * [ ] Implémenter `dessinerGrille(Grille&)`, `dessinerCellules(Grille&)`, `afficher(Grille&)`, `estOuverte()` et `gererEvenements(float vitesse)` (fermeture fenêtre + modification de la vitesse d'itération au clavier, ex. flèches haut/bas).
+  * [ ] Commiter, pousser et ouvrir une Pull Request vers `main`.
+
+### Tâche 2 — `ModeSimulation` et classe `Jeu`
+
+* **Branche à créer :** `git checkout -b feature/jeu`
+* **Fichiers :** `include/ModeSimulation.hpp`, `include/Jeu.hpp`, `src/Jeu.cpp`
+  * [ ] Définir `enum class ModeSimulation { CONSOLE, GRAPHIQUE };`.
+  * [ ] Implémenter `Jeu` avec `-Grille* grille`, `-ModeSimulation mode`, `-Fichier* fichier`, `-GraphiqueSFML* graphique`, `-int maxIterations`, `-float vitesseSimulation`.
+  * [ ] Écrire le constructeur `Jeu(std::string cheminFichier, ModeSimulation mode, int maxIterations = 100)` et le destructeur `~Jeu()` (`delete grille; delete fichier; delete graphique;`).
+  * [ ] Implémenter `lancer()` conformément au [diagramme de séquence](./doc/diagramme_sequence.mmd) :
+    * **Mode** **`CONSOLE`** : boucle jusqu'à `maxIterations` ou grille figée (`!grille->mettreAJour()`), sauvegarde chaque itération via `fichier->sauvegarderGrille(*grille, iteration)`.
+    * **Mode** **`GRAPHIQUE`** : initialise `GraphiqueSFML` (`new GraphiqueSFML(...)`), exécute la boucle d'itérations tant que la fenêtre est ouverte et que la grille évolue, met à jour l'affichage (`graphique->afficher(*grille)`) et la vitesse (`graphique->gererEvenements(vitesseSimulation)`).
+  * [ ] Commiter, pousser et ouvrir une Pull Request vers `main`.
+
+### Tâche 3 — Point d'entrée `src/main.cpp`
+
+* **Branche à créer :** `git checkout -b feature/main`
+* **Fichier :** `src/main.cpp`
+  * [ ] Récupérer le chemin du fichier d'entrée (`argv[1]`), le mode (`CONSOLE` ou `GRAPHIQUE`) et optionnellement `maxIterations`.
+  * [ ] Instancier `Jeu` et appeler `jeu.lancer()`.
+  * [ ] Commiter, pousser et ouvrir une Pull Request vers `main`.
+
+***
 
 ## Étape finale — Extensions bonus *(quand toute la base fonctionne)*
 
-- [ ] **Cellules obstacles** *(Paco)* — `feature/bonus-obstacles` : états vivants/morts qui ne changent jamais d'état
-- [ ] **Grille torique** *(Noan)* — `feature/bonus-grille-torique` : les bords opposés se touchent dans `Grille::compterVoisinsVivants`
-- [ ] **Motifs au clavier** *(Yahia)* — `feature/bonus-motifs-clavier` : placer des formes prédéfinies au clavier dans SFML
-- [ ] **Parallélisation** *(équipe / libre)* — `feature/bonus-parallelisation` : calcul des lignes en parallèle avec `std::thread`
+* [ ] **Grille torique** *(Noan)* — `feature/bonus-grille-torique` : rendre les bords opposés adjacents dans `Grille::compterVoisinsVivants` (via un paramètre ou un héritage de `Grille`).
+* [ ] **Motifs au clavier** *(Yahia)* — `feature/bonus-motifs-clavier` : placer des formes prédéfinies au clavier dans `GraphiqueSFML::gererEvenements`.
+* [ ] **Parallélisation** *(équipe)* — `feature/bonus-parallelisation` : paralléliser le calcul des lignes dans `Grille::mettreAJour()` avec `std::thread`.
 
----
+***
 
 ## Commandes utiles
 
-### Compilation
-```bash
-# Mode console (tant qu'AffichageGraphique n'est pas encore ajoutée)
-g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o jeu_de_la_vie
+### Compilation (Linux / WSL Ubuntu)
 
-# Avec l'interface graphique SFML
+```Shell
+# Compilation complète (avec SFML)
 g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o jeu_de_la_vie -lsfml-graphics -lsfml-window -lsfml-system
 ```
 
 ### Compiler et lancer les tests unitaires
-```bash
-g++ -std=c++17 -Wall -Wextra -Iinclude tests/*.cpp src/Cellule.cpp src/Grille.cpp src/GestionFichier.cpp src/Jeu.cpp -o run_tests && ./run_tests
+
+```Shell
+g++ -std=c++17 -Wall -Wextra -Iinclude tests/*.cpp src/Cellule.cpp src/CelluleClassique.cpp src/CelluleObstacle.cpp src/Grille.cpp src/Fichier.cpp -o run_tests && ./run_tests
 ```
 
 ### Workflow Git à répéter pour chaque tâche
+
 1. `git checkout main && git pull origin main`
 2. `git checkout -b feature/<nom-de-la-tache>`
-3. `git add ... && git commit -m "feat(...): description"` *(1 à 2 commits par branche)*
+3. `git add ... && git commit -m "feat(...): description"`
 4. `git push -u origin feature/<nom-de-la-tache>` puis ouvrir une **Pull Request** sur GitHub et la faire valider par un coéquipier.
+
