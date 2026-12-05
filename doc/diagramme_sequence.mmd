@@ -13,29 +13,29 @@ sequenceDiagram
     Programme->>+Grille: Création de la grille
     Grille-->>-Programme: Renvoie l'état de la grille initial
 
-    Programme->>+Cellule: Création des cellules vivantes
+    Programme->>+Cellule: Création des cellules (EtatVivant / EtatMort)
     Cellule-->>-Programme: Renvoie état cellule initial
 
     alt Mode console
         loop Pour N itérations ou tant que la grille évolue
             loop Tant que la dernière cellule n'est pas atteinte
-                Programme->>Programme: calcul nouvel état de la cellule
-                Programme->>+Cellule: MAJ état cellule (mettreAJourEtat)
+                Programme->>Programme: calcul nouvel état (RegleConway::prochainEtat)
+                Programme->>+Cellule: MAJ état cellule (setEtat)
             end
-            Cellule-->>-Grille: MAJ grille
+            Cellule-->>-Grille: MAJ grille (mettreAJour)
             activate Grille
             Grille-->>-Programme: renvoie état grille
             Programme->>+Fichier: stockage résultat grille (sauvegarderGrille)
-            Fichier-->>-Utilisateur: résultat grille (fichier de sortie)
+            Fichier-->>-Utilisateur: résultat grille (<nom_fichier>_out)
         end
     else Mode graphique
         Programme->>+Interface: Initialisation fenêtre graphique (GraphiqueSFML)
-        loop Tant que la grille évolue
+        loop Tant que la grille évolue et fenêtre ouverte
             loop Tant que la dernière cellule n'est pas atteinte
-                Programme->>Programme: calcul nouvel état de la cellule
-                Programme->>+Cellule: MAJ état cellule (mettreAJourEtat)
+                Programme->>Programme: calcul nouvel état (RegleConway::prochainEtat)
+                Programme->>+Cellule: MAJ état cellule (setEtat)
             end
-            Cellule-->>-Grille: MAJ grille
+            Cellule-->>-Grille: MAJ grille (mettreAJour)
             activate Grille
             Grille->>Interface: MAJ graphique (afficher)
             deactivate Grille
