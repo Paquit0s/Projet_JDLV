@@ -1,4 +1,4 @@
-#include "EtatCellule.hpp"
+#include "../include/EtatCellule.hpp"
 
 // Une cellule vivante retourne vrai
 bool EtatVivant::estVivante() const {

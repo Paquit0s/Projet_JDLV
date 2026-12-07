@@ -1,4 +1,4 @@
-#include "Grille.hpp"
+#include "../include/Grille.hpp"
 
 // Initialise la grille avec des cellules mortes par défaut
 Grille::Grille(int largeur, int hauteur)

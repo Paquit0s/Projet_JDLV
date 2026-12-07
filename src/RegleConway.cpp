@@ -1,4 +1,4 @@
-#include "Regle.hpp"
+#include "../include/Regle.hpp"
 
 // Calcule le prochain état d'une cellule selon les règles de Conway
 EtatCellule* RegleConway::prochainEtat(EtatCellule* etat, int nbVoisinsVivants) const {

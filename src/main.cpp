@@ -1,6 +1,6 @@
-#include "Jeu.hpp"
-#include "ModeSimulation.hpp"
-#include "Regle.hpp"
+#include "../include/Jeu.hpp"
+#include "../include/ModeSimulation.hpp"
+#include "../include/Regle.hpp"
 
 #include <algorithm>
 #include <cctype>

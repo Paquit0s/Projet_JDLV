@@ -1,8 +1,8 @@
-#include "Cellule.hpp"
-#include "EtatCellule.hpp"
-#include "Fichier.hpp"
-#include "Grille.hpp"
-#include "Regle.hpp"
+#include "../include/Cellule.hpp"
+#include "../include/EtatCellule.hpp"
+#include "../include/Fichier.hpp"
+#include "../include/Grille.hpp"
+#include "../include/Regle.hpp"
 
 #include <iostream>
 #include <string>
