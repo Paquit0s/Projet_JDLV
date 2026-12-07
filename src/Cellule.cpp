@@ -1,4 +1,4 @@
-#include "Cellule.hpp"
+#include "../include/Cellule.hpp"
 
 // Par défaut, une cellule commence morte
 Cellule::Cellule() : etat(new EtatMort()) {}
