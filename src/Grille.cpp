@@ -81,10 +81,14 @@ bool Grille::mettreAJour(Regle* regle) {
         return false;
     }
 
-    std::vector<std::vector<EtatCellule*>> prochainsEtats(
-        hauteur,
-        std::vector<EtatCellule*>(largeur, nullptr)
-    );
+    std::vector<std::vector<EtatCellule*>> prochainsEtats;
+    for (int y = 0; y < hauteur; ++y) {
+        std::vector<EtatCellule*> ligne;
+        for (int x = 0; x < largeur; ++x) {
+            ligne.push_back(nullptr);
+        }
+        prochainsEtats.push_back(ligne);
+    }
 
     for (int y = 0; y < hauteur; ++y) {
         for (int x = 0; x < largeur; ++x) {
