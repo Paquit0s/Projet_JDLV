@@ -1,10 +1,29 @@
 #include "../include/Grille.hpp"
 
 // Initialise la grille avec des cellules mortes par défaut
-Grille::Grille(int largeur, int hauteur)
-    : cellules(hauteur > 0 ? hauteur : 0, std::vector<Cellule>(largeur > 0 ? largeur : 0)),
-      largeur(largeur > 0 ? largeur : 0),
-      hauteur(hauteur > 0 ? hauteur : 0) {}
+Grille::Grille(int largeur, int hauteur) {
+    if (largeur > 0) {
+        this->largeur = largeur;
+    } else {
+        this->largeur = 0;
+    }
+
+    if (hauteur > 0) {
+        this->hauteur = hauteur;
+    } else {
+        this->hauteur = 0;
+    }
+
+    for (int y = 0; y < this->hauteur; ++y) {
+        std::vector<Cellule> ligne;
+
+        for (int x = 0; x < this->largeur; ++x) {
+            ligne.push_back(Cellule());
+        }
+
+        cellules.push_back(ligne);
+    }
+}
 
 // Retourne la largeur de la grille
 int Grille::getLargeur() const {
